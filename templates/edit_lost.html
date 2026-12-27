@@ -69,38 +69,53 @@ Edit Lost Item
                             Select Category
                         </option>
 
-                        <option value="mobile_phone"
-                            {% if item['category'] == 'mobile_phone' %}selected{% endif %}>
+                        <option value="Mobile Phone"
+                            {% if item['category'] in ['Mobile Phone', 'mobile_phone'] %}selected{% endif %}>
                             Mobile Phone
                         </option>
 
-                        <option value="wallet"
-                            {% if item['category'] == 'wallet' %}selected{% endif %}>
+                        <option value="Wallet"
+                            {% if item['category'] in ['Wallet', 'wallet'] %}selected{% endif %}>
                             Wallet
                         </option>
 
-                        <option value="bag"
-                            {% if item['category'] == 'bag' %}selected{% endif %}>
+                        <option value="Bag"
+                            {% if item['category'] in ['Bag', 'bag'] %}selected{% endif %}>
                             Bag
                         </option>
 
-                        <option value="id_card"
-                            {% if item['category'] == 'id_card' %}selected{% endif %}>
+                        <option value="ID Card"
+                            {% if item['category'] in ['ID Card', 'id_card'] %}selected{% endif %}>
                             ID Card
                         </option>
 
-                        <option value="keys"
-                            {% if item['category'] == 'keys' %}selected{% endif %}>
+                        <option value="Keys"
+                            {% if item['category'] in ['Keys', 'keys'] %}selected{% endif %}>
                             Keys
                         </option>
 
-                        <option value="electronics"
-                            {% if item['category'] == 'electronics' %}selected{% endif %}>
+                        <option value="Documents"
+                            {% if item['category'] in ['Documents', 'documents'] %}selected{% endif %}>
+                            Documents
+                        </option>
+
+                        <option value="Electronics"
+                            {% if item['category'] in ['Electronics', 'electronics'] %}selected{% endif %}>
                             Electronics
                         </option>
 
-                        <option value="other"
-                            {% if item['category'] == 'other' %}selected{% endif %}>
+                        <option value="Jewellery"
+                            {% if item['category'] in ['Jewellery', 'jewellery'] %}selected{% endif %}>
+                            Jewellery
+                        </option>
+
+                        <option value="Clothing"
+                            {% if item['category'] in ['Clothing', 'clothing'] %}selected{% endif %}>
+                            Clothing
+                        </option>
+
+                        <option value="Other"
+                            {% if item['category'] in ['Other', 'other'] %}selected{% endif %}>
                             Other
                         </option>
 
@@ -134,7 +149,11 @@ Edit Lost Item
                     <input
                         type="tel"
                         name="phone"
-                        value="{{ item['phone'] }}"
+                        value="{{ item['phone'] or '' }}"
+                        maxlength="10"
+                        pattern="[0-9]{10}"
+                        inputmode="numeric"
+                        placeholder="Enter 10-digit phone number"
                         required
                     >
 
@@ -180,22 +199,7 @@ Edit Lost Item
                     <input
                         type="file"
                         name="image"
-                        accept=".jpg,.jpeg,.png,.webp"
-                    >
-
-                </div>
-
-
-                <div class="report-form-group">
-
-                    <label>
-                        Replace Person Photo
-                    </label>
-
-                    <input
-                        type="file"
-                        name="person_image"
-                        accept=".jpg,.jpeg,.png,.webp"
+                        accept=".jpg,.jpeg,.png,.gif,.webp"
                     >
 
                 </div>
