@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans), "Outfit", "Segoe UI", sans-serif;
+  --font-display: var(--font-display), "Playfair Display", Georgia, serif;
+  --font-script: var(--font-script), "Dancing Script", cursive;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #060914;
+  --foreground: #e2e8f0;
+}
+
+body {
+  background: radial-gradient(circle at 20% 0%, #0f172a 0%, #060914 55%, #03050c 100%);
+  color: var(--foreground);
+  font-family: var(--font-sans), "Outfit", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  letter-spacing: 0.005em;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+.font-script {
+  font-family: var(--font-script), cursive;
+}
+
+.text-gradient-aurora {
+  background: linear-gradient(135deg, #ffffff 0%, #67e8f9 45%, #c084fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-sunset {
+  background: linear-gradient(135deg, #fde68a 0%, #fb7185 52%, #c084fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-emerald {
+  background: linear-gradient(135deg, #a7f3d0 0%, #2dd4bf 50%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-pearl {
+  background: linear-gradient(180deg, #ffffff 0%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* 3D Perspective Grid & Depth Animations */
+.bg-3d-stage {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.bg-3d-grid {
+  position: absolute;
+  inset: -40% -25% -15% -25%;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: rotateX(68deg) translateZ(-120px);
+  transform-origin: center 75%;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 55%, black 15%, transparent 78%);
+  animation: gridDrift 22s linear infinite;
+}
+
+@keyframes gridDrift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 64px;
+  }
+}
+
+@keyframes float3dSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(14deg) rotateY(-18deg) rotateZ(0deg);
+  }
+  50% {
+    transform: translate3d(14px, -22px, 32px) rotateX(28deg) rotateY(14deg) rotateZ(12deg);
+  }
+}
+
+@keyframes float3dReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(-16deg) rotateY(22deg) rotateZ(0deg);
+  }
+  50% {
+    transform: translate3d(-18px, 18px, 28px) rotateX(12deg) rotateY(-16deg) rotateZ(-14deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-float-3d {
+  animation: float3dSlow 14s ease-in-out infinite;
+}
+
+.animate-float-3d-reverse {
+  animation: float3dReverse 18s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 10s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-3d-grid,
+  .animate-float-3d,
+  .animate-float-3d-reverse,
+  .animate-pulse-glow,
+  .animate-fade-in-up {
+    animation: none;
+  }
+}
