@@ -1,0 +1,109 @@
+name: CI/CD — Digital Lost & Found System
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel in-flight runs for the same ref so each push replaces the previous one
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# ─────────────────────────────────────────────
+# Job 1: Lint & build the Next.js frontend
+# ─────────────────────────────────────────────
+jobs:
+  frontend:
+    name: Frontend — lint, build, deploy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build static export (out/)
+        env:
+          # Override API base URL for the production build.
+          # Set NEXT_PUBLIC_API_BASE_URL in GitHub → Settings → Secrets.
+          NEXT_PUBLIC_API_BASE_URL: ${{ secrets.NEXT_PUBLIC_API_BASE_URL }}
+        run: npm run build
+
+      # ── Deploy to Cloudflare Workers (only on main branch pushes) ──
+      - name: Deploy to Cloudflare Workers
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            npx wrangler deploy
+          else
+            echo "::notice::CLOUDFLARE_API_TOKEN not set — skipping Cloudflare deploy. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub Repo Settings -> Secrets -> Actions."
+          fi
+
+# ─────────────────────────────────────────────
+# Job 2: Test & deploy the FastAPI backend
+# ─────────────────────────────────────────────
+  backend:
+    name: Backend — syntax check, deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Syntax check — all Python files
+        run: |
+          python -m py_compile main.py
+          python -m py_compile config.py
+          python -m py_compile database/db.py
+          python -m py_compile api/__init__.py
+          python -m py_compile api/deps.py
+          python -m py_compile api/schemas.py
+          python -m py_compile api/auth.py
+          python -m py_compile api/items.py
+          python -m py_compile api/matches.py
+          python -m py_compile api/i18n.py
+
+      # ── Deploy to Railway (only on main branch pushes) ──
+      # Railway redeploys automatically when you push to main if you connect
+      # the repo in the Railway dashboard.  The curl step below is a manual
+      # deploy-hook fallback for repos that use deploy hooks instead.
+      - name: Trigger Railway redeploy
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          RAILWAY_DEPLOY_HOOK_URL: ${{ secrets.RAILWAY_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RAILWAY_DEPLOY_HOOK_URL" ]; then
+            curl -s -X POST "$RAILWAY_DEPLOY_HOOK_URL"
+            echo "Railway deploy hook triggered."
+          else
+            echo "RAILWAY_DEPLOY_HOOK_URL not set — skipping manual trigger (Railway auto-deploys on git push)."
+          fi
