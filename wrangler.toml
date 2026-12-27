@@ -1,0 +1,19 @@
+name = "digital-lost-found-api"
+main = "main.py"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["python_workers"]
+
+[vars]
+MYSQL_HOST = "your-mysql-host"
+MYSQL_PORT = "3306"
+MYSQL_DATABASE = "lost_and_found"
+
+# Secrets (set via wrangler secret put):
+# MYSQL_USER
+# MYSQL_PASSWORD
+# SECRET_KEY
+# ALLOWED_ORIGINS
+
+[[routes]]
+pattern = "api.yourdomain.com/*"
+zone_name = "yourdomain.com"
