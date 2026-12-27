@@ -7,6 +7,7 @@ from flask import (
     session,
     flash
 )
+from flask_cors import CORS
 
 from pathlib import Path
 import json
@@ -52,6 +53,7 @@ from routes import auth
 from routes import lost
 from routes import found
 from routes import match
+from routes import api
 
 
 # ============================================================
@@ -66,6 +68,22 @@ app.config["MAX_CONTENT_LENGTH"] = MAX_CONTENT_LENGTH
 
 app.config["UPLOAD_FOLDER"] = str(
     UPLOAD_FOLDER
+)
+
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+
+CORS(
+    app,
+    resources={
+        r"/api/*": {
+            "origins": [
+                "http://localhost:3000",
+                "http://127.0.0.1:3000"
+            ]
+        }
+    },
+    supports_credentials=True
 )
 
 
@@ -316,6 +334,9 @@ def home():
 
             for smart_match in smart_matches:
 
+                if "similarity" not in smart_match:
+                    smart_match["similarity"] = smart_match.get("score", 0)
+
                 lost_item = smart_match.get(
                     "lost_item",
                     {}
@@ -326,14 +347,28 @@ def home():
                     {}
                 )
 
+                lost_id = (
+                    lost_item.get("id")
+                    if isinstance(lost_item, dict)
+                    else None
+                ) or smart_match.get("lost_id")
+
+                found_id = (
+                    found_item.get("id")
+                    if isinstance(found_item, dict)
+                    else None
+                ) or smart_match.get("found_id")
+
                 # --------------------------------------------
                 # Lost reporter
                 # --------------------------------------------
 
                 if (
-                    isinstance(lost_item, dict)
-                    and not lost_item.get("reporter_name")
-                    and lost_item.get("id")
+                    lost_id
+                    and (
+                        not isinstance(lost_item, dict)
+                        or not lost_item.get("reporter_name")
+                    )
                 ):
 
                     cursor = db.execute(
@@ -348,7 +383,7 @@ def home():
                         LIMIT 1
                         """,
                         (
-                            lost_item.get("id"),
+                            lost_id,
                         )
                     )
 
@@ -367,9 +402,11 @@ def home():
                 # --------------------------------------------
 
                 if (
-                    isinstance(found_item, dict)
-                    and not found_item.get("reporter_name")
-                    and found_item.get("id")
+                    found_id
+                    and (
+                        not isinstance(found_item, dict)
+                        or not found_item.get("reporter_name")
+                    )
                 ):
 
                     cursor = db.execute(
@@ -384,7 +421,7 @@ def home():
                         LIMIT 1
                         """,
                         (
-                            found_item.get("id"),
+                            found_id,
                         )
                     )
 
@@ -632,6 +669,23 @@ match_blueprint = get_blueprint(
 
 app.register_blueprint(
     match_blueprint
+)
+
+
+# ============================================================
+# REGISTER API BLUEPRINT
+# ============================================================
+
+api_blueprint = get_blueprint(
+    api,
+    [
+        "api_bp",
+        "bp"
+    ]
+)
+
+app.register_blueprint(
+    api_blueprint
 )
 
 
